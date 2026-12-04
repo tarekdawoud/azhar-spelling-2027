@@ -115,6 +115,16 @@ footer b{color:var(--gold2)}
 .people span{font-size:17.5px}
 .dl{margin:8px 0 2px;display:flex;gap:10px;flex-wrap:wrap}.dlb{display:inline-flex;align-items:center;gap:6px;background:#0f5132;color:#fff;border-radius:10px;padding:9px 14px;font-size:15.5px;font-weight:700;text-decoration:none}.dlb:hover{background:#0b3d26}.dlb.mod{background:#7a3d00}.dlb.mod:hover{background:#5c2e00}
 @media(max-width:640px){.avatar{width:64px;height:64px}.logocard.side img{height:64px}.card .w{font-size:25px}.people b{min-width:100%}}
+
+.stageblock{margin:2px 0 6px}
+.stageblock .sname{font-size:13.5px;font-weight:800;color:#3f5b7a;margin:8px 4px 2px;letter-spacing:.2px}
+.chwrap{margin:10px 0 2px}
+.chbtn{background:#0f5132;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #0f513233}
+.chbtn:hover{background:#0b3d26}
+.howto{background:#f2f7fb;border:1px solid #dbe6f0;border-radius:12px;padding:11px 15px;margin:10px 0 2px;font-size:14.5px;line-height:1.75;color:#23415c}
+.howto b{color:#0f5132}
+.micnote{margin-top:8px;font-size:14px;color:#7a3d00;background:#fff6e0;border-radius:8px;padding:8px 12px}
+#qmic.listening{background:#ff4f9a;color:#fff}
 </style>
 </head>
 <body>
@@ -140,8 +150,10 @@ footer b{color:var(--gold2)}
  <b>صفحة تدريب عامة.</b> الكلمات هنا للتدريب وليست النطاق المعتمد للمسابقة؛ لم يُعتمد بعد مقدار ما يُحسب من كل قائمة لكل صف. قوائم المعاهد النموذجية مضافة كاملة، وقائمة الصف الثالث الثانوي النموذجي غير متوفرة أصلًا ولم تُستبدل بقائمة أخرى. قوائم المعاهد العادية للصفوف: السادس الابتدائي، الأول والثاني الإعدادي، الأول والثالث الثانوي — قيد الإضافة ولم تُنشر بعد.
 </div></div>
 <nav class="grades"><div class="wrap"><div class="gwrap" id="nav"><button class="gbtn" data-g="kg1" data-stage="روضة">روضة أولى<small>KG 1 · 79</small></button><button class="gbtn" data-g="kg2" data-stage="روضة">روضة ثانية<small>KG 2 · 66</small></button><button class="gbtn" data-g="p1" data-stage="ابتدائي">الأول الابتدائي<small>Primary 1 · 99</small></button><button class="gbtn" data-g="p2" data-stage="ابتدائي">الثاني الابتدائي<small>Primary 2 · 138</small></button><button class="gbtn" data-g="p3" data-stage="ابتدائي">الثالث الابتدائي<small>Primary 3 · 279</small></button><button class="gbtn" data-g="p4" data-stage="ابتدائي">الرابع الابتدائي<small>Primary 4 · 307</small></button><button class="gbtn" data-g="p5" data-stage="ابتدائي">الخامس الابتدائي<small>Primary 5 · 374</small></button><button class="gbtn" data-g="p6" data-stage="ابتدائي">السادس الابتدائي<small>Primary 6 · 165</small></button><button class="gbtn" data-g="pr1" data-stage="إعدادي">الأول الإعدادي<small>Prep 1 · 178</small></button><button class="gbtn" data-g="pr2" data-stage="إعدادي">الثاني الإعدادي<small>Prep 2 · 230</small></button><button class="gbtn" data-g="pr3" data-stage="إعدادي">الثالث الإعدادي<small>Prep 3 · 349</small></button><button class="gbtn" data-g="s1" data-stage="ثانوي">الأول الثانوي<small>Sec 1 · 215</small></button><button class="gbtn" data-g="s2" data-stage="ثانوي">الثاني الثانوي<small>Sec 2 · 154</small></button><button class="gbtn disabled" data-g="s3" data-stage="ثانوي">الثالث الثانوي<small>Sec 3 · 0</small></button></div></div></nav>
+<div class="howto wrap"><b>طريقة الاستخدام:</b> افتح الرابط في متصفح Chrome أو Safari (الأفضل تفتحه من المتصفح مش من واتساب). اختار الصف، واضغط «ابدأ التحدي»، واسمح للمايك لو عايز تهجّي بصوتك. الكلمة بتتسمع وانت تنطق حروفها واحد واحد أو تكتبها. ارفع صوت الموبايل.</div>
 <div class="tracks wrap" id="tracks"></div>
 <div class="dl wrap" id="dl"></div>
+<div class="chwrap wrap"><button class="chbtn" id="chstart">🎯 ابدأ التحدي على كلمات هذا الصف</button></div>
 <main class="wrap">
  <div class="tools">
   <input class="search" id="search" type="search" placeholder="ابحث عن كلمة…" autocomplete="off">
@@ -163,11 +175,13 @@ footer b{color:var(--gold2)}
     <button class="btn alt" id="qhear">🔊 اسمع الكلمة</button>
     <button class="mini" id="qslow">ببطء</button>
     <button class="mini" id="qspell">تهجئة حرفًا حرفًا</button>
+    <button class="mini" id="qmic">🎤 اتهجّى بصوتك</button>
    </div>
    <div class="row" style="margin-top:10px">
     <input class="qinput" id="qinput" placeholder="Type the word" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     <button class="btn" id="qcheck">تحقق</button>
    </div>
+   <div class="micnote" id="qmicnote" hidden></div>
    <div class="feed" id="qfeed" hidden></div>
   </div>
   <div id="qdone" hidden>
@@ -249,5 +263,69 @@ async function boot(){
   const first=Object.keys(DATA)[0]; if(first)pick(first);
 }
 boot();
+
+/* --- stage grouping of grade tabs --- */
+(function(){
+  var nav=document.getElementById('nav'); if(!nav) return;
+  var order=['روضة','ابتدائي','إعدادي','ثانوي'];
+  var labels={'روضة':'رياض الأطفال','ابتدائي':'المرحلة الابتدائية','إعدادي':'المرحلة الإعدادية','ثانوي':'المرحلة الثانوية'};
+  var btns=[].slice.call(nav.querySelectorAll('.gbtn'));
+  var groups={};
+  btns.forEach(function(b){var k=b.getAttribute('data-stage')||''; (groups[k]=groups[k]||[]).push(b);});
+  var keys=order.filter(function(k){return groups[k];}).concat(Object.keys(groups).filter(function(k){return order.indexOf(k)<0;}));
+  nav.innerHTML='';
+  keys.forEach(function(k){
+    var block=document.createElement('div'); block.className='stageblock';
+    var t=document.createElement('div'); t.className='sname'; t.textContent=labels[k]||k;
+    var row=document.createElement('div'); row.className='gwrap';
+    groups[k].forEach(function(b){row.appendChild(b);});
+    block.appendChild(t); block.appendChild(row); nav.appendChild(block);
+  });
+  if(typeof renderNav==='function') renderNav();
+})();
+
+/* --- top challenge button --- */
+(function(){
+  var b=document.getElementById('chstart'); if(!b) return;
+  b.onclick=function(){
+    var quiz=document.getElementById('quiz');
+    if(quiz){quiz.scrollIntoView({behavior:'smooth',block:'start'});}
+    var sel=document.getElementById('qcount'); if(sel) setTimeout(function(){sel.focus();},400);
+  };
+})();
+
+/* --- mic spelling --- */
+(function(){
+  var btn=document.getElementById('qmic'); if(!btn) return;
+  var note=document.getElementById('qmicnote');
+  function say(t){ if(!note) return; note.hidden=false; note.textContent=t; }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ btn.disabled=true; btn.style.opacity=.55; btn.title='المتصفح لا يدعم التعرف على الصوت'; return; }
+  var rec=null, listening=false;
+  btn.onclick=function(){
+    if(!q||!q.list||!q.list.length){ say('اضغط «ابدأ التحدي» الأول.'); return; }
+    if(listening){ try{rec&&rec.stop();}catch(e){} return; }
+    try{ rec=new SR(); }catch(e){ say('المايك ما اشتغلش. اكتب الإجابة.'); return; }
+    rec.lang='en-US'; rec.interimResults=false; rec.continuous=false; rec.maxAlternatives=1;
+    listening=true; btn.classList.add('listening'); btn.textContent='🎙 بسمع… اضغط للإيقاف';
+    rec.onresult=function(e){
+      var txt=''; for(var i=0;i<e.results.length;i++){ txt+=' '+e.results[i][0].transcript; }
+      var letters=(txt.toLowerCase().match(/[a-z]/g)||[]).join('');
+      if(!letters){ say('ما سمعتش حروف. جرّب تاني أو اكتب الإجابة.'); return; }
+      var inp=document.getElementById('qinput');
+      if(inp){ inp.value=letters; }
+      say('سمعت: '+letters);
+      if(q && !q.answered){ var c=document.getElementById('qcheck'); if(c) c.click(); }
+    };
+    rec.onerror=function(ev){
+      var err=(ev&&ev.error)||'';
+      if(err==='not-allowed'||err==='service-not-allowed'){ say('المايك مش مسموح. فعّله من إعدادات المتصفح (علامة القفل جنب العنوان) أو اكتب الإجابة.'); }
+      else if(err==='no-speech'){ say('ما سمعتش حاجة. اضغط المايك واتكلم تاني.'); }
+      else { say('المايك ما اشتغلش ('+err+'). اكتب الإجابة.'); }
+    };
+    rec.onend=function(){ listening=false; btn.classList.remove('listening'); btn.textContent='🎤 اتهجّى بصوتك'; };
+    try{ rec.start(); }catch(e){ listening=false; btn.classList.remove('listening'); btn.textContent='🎤 اتهجّى بصوتك'; say('المايك ما اشتغلش. اكتب الإجابة.'); }
+  };
+})();
 </script>
 </body></html>

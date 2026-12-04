@@ -116,8 +116,9 @@ footer b{color:var(--gold2)}
 .dl{margin:8px 0 2px;display:flex;gap:10px;flex-wrap:wrap}.dlb{display:inline-flex;align-items:center;gap:6px;background:#0f5132;color:#fff;border-radius:10px;padding:9px 14px;font-size:15.5px;font-weight:700;text-decoration:none}.dlb:hover{background:#0b3d26}.dlb.mod{background:#7a3d00}.dlb.mod:hover{background:#5c2e00}
 @media(max-width:640px){.avatar{width:64px;height:64px}.logocard.side img{height:64px}.card .w{font-size:25px}.people b{min-width:100%}}
 
-.stageblock{margin:2px 0 6px}
-.stageblock .sname{font-size:13.5px;font-weight:800;color:#3f5b7a;margin:8px 4px 2px;letter-spacing:.2px}
+.stagebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 9px}
+.sbtn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 15px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.sbtn.on{background:#0f5132;border-color:#0f5132;color:#fff}
 .chwrap{margin:10px 0 2px}
 .chbtn{background:#0f5132;color:#fff;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #0f513233}
 .chbtn:hover{background:#0b3d26}
@@ -267,21 +268,24 @@ boot();
 /* --- stage grouping of grade tabs --- */
 (function(){
   var nav=document.getElementById('nav'); if(!nav) return;
-  var order=['روضة','ابتدائي','إعدادي','ثانوي'];
-  var labels={'روضة':'رياض الأطفال','ابتدائي':'المرحلة الابتدائية','إعدادي':'المرحلة الإعدادية','ثانوي':'المرحلة الثانوية'};
-  var btns=[].slice.call(nav.querySelectorAll('.gbtn'));
-  var groups={};
-  btns.forEach(function(b){var k=b.getAttribute('data-stage')||''; (groups[k]=groups[k]||[]).push(b);});
-  var keys=order.filter(function(k){return groups[k];}).concat(Object.keys(groups).filter(function(k){return order.indexOf(k)<0;}));
-  nav.innerHTML='';
-  keys.forEach(function(k){
-    var block=document.createElement('div'); block.className='stageblock';
-    var t=document.createElement('div'); t.className='sname'; t.textContent=labels[k]||k;
-    var row=document.createElement('div'); row.className='gwrap';
-    groups[k].forEach(function(b){row.appendChild(b);});
-    block.appendChild(t); block.appendChild(row); nav.appendChild(block);
+  var stages=[['روضة','رياض الأطفال'],['ابتدائي','المرحلة الابتدائية'],['إعدادي','المرحلة الإعدادية'],['ثانوي','المرحلة الثانوية']];
+  var all=[].slice.call(nav.querySelectorAll('.gbtn'));
+  var bar=document.createElement('div'); bar.className='stagebar'; bar.id='stagebar';
+  nav.parentNode.insertBefore(bar, nav);
+  function show(st){
+    nav.innerHTML='';
+    all.filter(function(b){return (b.getAttribute('data-stage')||'')===st;}).forEach(function(b){nav.appendChild(b);});
+    [].slice.call(bar.querySelectorAll('.sbtn')).forEach(function(x){x.classList.toggle('on', x.getAttribute('data-s')===st);});
+    if(typeof renderNav==='function') renderNav();
+  }
+  stages.forEach(function(pair){
+    var b=document.createElement('button'); b.className='sbtn'; b.setAttribute('data-s',pair[0]); b.textContent=pair[1];
+    b.onclick=function(){ show(pair[0]); };
+    bar.appendChild(b);
   });
-  if(typeof renderNav==='function') renderNav();
+  var act=document.querySelector('.gbtn.on')||all[0];
+  show(act?(act.getAttribute('data-stage')||'روضة'):'روضة');
+  window.showStage=show;
 })();
 
 /* --- top challenge button --- */

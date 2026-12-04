@@ -485,7 +485,7 @@ function speak(text,rate){ if(!('speechSynthesis' in window)){alert('المتص�
   const v=speechSynthesis.getVoices().find(v=>v.lang==='en-US')||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang)); if(v)u.voice=v; speechSynthesis.speak(u);}
 function ranges(n){const out=[];for(let i=0;i<n;i+=25)out.push([i,Math.min(i+24,n-1)]);return out;}
 function renderNav(){document.querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{if(b.classList.contains('disabled'))return;pick(b.dataset.g);});}
-function pick(g){curGrade=g;document.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+function pickOld(g){curGrade=g;document.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
   curWords=(DATA[g]&&DATA[g].reg)||[];range='all';$('#search').value='';buildChips();render();window.scrollTo({top:0,behavior:'smooth'});}
 function buildChips(){const n=curWords.length;let h='<button class="chip on" data-r="all">الكل '+n+'</button>';
   ranges(n).forEach((r,i)=>{h+='<button class="chip" data-r="'+i+'">'+(r[0]+1)+'–'+(r[1]+1)+'</button>';});

@@ -1,0 +1,32 @@
+name: pwa-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix the escaped closing script tag
+        run: |
+          python3 - <<'PY'
+          p = 'index.html'
+          t = open(p, encoding='utf-8').read()
+          bad = r'<\/script>'
+          good = '</script>'
+          n = t.count(bad)
+          if n == 0:
+              print('nothing to fix')
+              raise SystemExit(0)
+          t = t.replace(bad, good)
+          open(p, 'w', encoding='utf-8').write(t)
+          print('fixed', n, 'occurrence(s); new size', len(t))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "pwa: fix the service worker script tag" || echo "nothing to commit"
+          git push

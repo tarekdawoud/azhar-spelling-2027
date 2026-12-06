@@ -1,0 +1,75 @@
+name: pwa-assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pillow
+        run: pip install --quiet pillow
+      - name: Build manifest, service worker and icons
+        run: |
+          python3 - <<'PY'
+          import re, base64, json, os, io
+          from PIL import Image
+          html = open('index.html', encoding='utf-8').read()
+          blobs = re.findall(r'src="data:image/png;base64,([A-Za-z0-9+/=]+)"', html)
+          best = None
+          for b in blobs:
+              raw = base64.b64decode(b)
+              if raw[:8] != b'\x89PNG\r\n\x1a\n':
+                  continue
+              im = Image.open(io.BytesIO(raw)).convert('RGBA')
+              if best is None or im.size[0] * im.size[1] > best[0]:
+                  best = (im.size[0] * im.size[1], im)
+          if best is None:
+              raise SystemExit('no emblem found')
+          src = best[1]
+          print('emblem', src.size)
+          os.makedirs('icons', exist_ok=True)
+          def make(size, frac, out):
+              canvas = Image.new('RGBA', (size, size), (255, 255, 255, 255))
+              w, h = src.size
+              scale = min(size * frac / w, size * frac / h)
+              nw, nh = int(w * scale), int(h * scale)
+              canvas.alpha_composite(src.resize((nw, nh), Image.LANCZOS), ((size - nw) // 2, (size - nh) // 2))
+              canvas.convert('RGB').save(out, 'PNG', optimize=True)
+              print('wrote', out)
+          make(192, 0.86, 'icons/icon-192.png')
+          make(512, 0.86, 'icons/icon-512.png')
+          make(512, 0.66, 'icons/icon-maskable-512.png')
+          manifest = {
+              "id": "./",
+              "name": "نحلة الأزهر القومية للتهجي 2027",
+              "short_name": "نحلة الأزهر",
+              "lang": "ar",
+              "dir": "rtl",
+              "start_url": "./",
+              "scope": "./",
+              "display": "standalone",
+              "background_color": "#ffffff",
+              "theme_color": "#16233f",
+              "description": "نحلة الأزهر القومية للتهجي 2027 - إدارة العاشر من رمضان",
+              "categories": ["education"],
+              "prefer_related_applications": False,
+              "icons": [
+                  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                  {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+              ]
+          }
+          json.dump(manifest, open('manifest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          sw = "const C = 'spelling-v1';\nself.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch', (e) => {\n  const req = e.request;\n  if (req.method !== 'GET') return;\n  if (new URL(req.url).origin !== location.origin) return;\n  e.respondWith(fetch(req).then((r) => {\n    if (r && r.ok) { const copy = r.clone(); caches.open(C).then((c) => c.put(req, copy)).catch(() => {}); }\n    return r;\n  }).catch(() => caches.match(req).then((m) => m || caches.match('./'))));\n});\n"
+          open('sw.js', 'w', encoding='utf-8').write(sw)
+          print('wrote manifest.json and sw.js')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json sw.js icons
+          git commit -m "pwa: manifest, service worker and icons" || echo "nothing to commit"
+          git push

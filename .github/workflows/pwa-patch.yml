@@ -1,0 +1,49 @@
+name: pwa-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch index.html
+        run: |
+          python3 - <<'PY'
+          p = 'index.html'
+          t = open(p, encoding='utf-8').read()
+          changed = []
+          links = ('<link rel="manifest" href="manifest.json">\n'
+                   '<meta name="theme-color" content="#16233f">\n'
+                   '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n'
+                   '<link rel="apple-touch-icon" href="icons/icon-192.png">\n')
+          if 'rel="manifest"' not in t:
+              anchor = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo'
+              i = t.find(anchor)
+              if i < 0:
+                  raise SystemExit('font link anchor not found')
+              t = t[:i] + links + t[i:]
+              changed.append('head links')
+          reg = ('<script>if("serviceWorker" in navigator){'
+                 'window.addEventListener("load",function(){'
+                 'navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});});}<\/script>\n')
+          if 'serviceWorker.register' not in t:
+              j = t.rfind('</body>')
+              if j < 0:
+                  raise SystemExit('no body end')
+              t = t[:j] + reg + t[j:]
+              changed.append('service worker registration')
+          if not changed:
+              print('nothing to do')
+              raise SystemExit(0)
+          open(p, 'w', encoding='utf-8').write(t)
+          print('patched:', ', '.join(changed), 'new size', len(t))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "pwa: link manifest, icons and service worker" || echo "nothing to commit"
+          git push
